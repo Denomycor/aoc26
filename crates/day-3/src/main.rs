@@ -19,8 +19,9 @@ fn is_tree(x: usize, y: usize, grid: &Grid) -> bool {
 }
 
 
-fn in_grid(x: usize, y: usize, w: usize, h: usize) -> bool {
-    x < w && y < h
+fn in_grid(x: i32, y: i32, w: usize, h: usize) -> bool {
+    x < w as i32 && y < h as i32 &&
+    x >= 0 && y>= 0
 }
 
 
@@ -55,7 +56,7 @@ fn challenge2(grid: &Grid, w: usize, h: usize){
     for y in 0..(h-1) {
         for x in 0..(w-1){
             if is_tree(x, y, grid){
-                seek_squares(grid, w, h, x, y);
+                count += seek_squares(grid, w, h, x, y);
             }
         }
     }
@@ -64,6 +65,29 @@ fn challenge2(grid: &Grid, w: usize, h: usize){
 }
 
 
-// fn seek_squares(grid: &Grid, w: usize, h: usize, x: usize, y: usize){
-//     for
-// }
+// Assume CW ordering
+fn seek_squares(grid: &Grid, w: usize, h: usize, x: usize, y: usize) -> i32{
+    let mut count = 0;
+    for oy in y..h {
+        for ox in x+1..w {
+            if is_tree(ox, oy, &grid){
+                let relative = (ox as i32 - x as i32, oy as i32 - y as i32);
+                let lr = (
+                    ox as i32 - relative.1,
+                    oy as i32 + relative.0,
+                );
+                let ll = (
+                    x as i32 - relative.1,
+                    y as i32 + relative.0
+                );
+                if in_grid(lr.0, lr.1, w, h) && in_grid(ll.0, ll.1, w, h){
+                    if is_tree(lr.0 as usize, lr.1 as usize, &grid) && is_tree(ll.0 as usize, ll.1 as usize, &grid){
+                        count += 1;
+                    }
+                }
+            }
+        }
+    }
+    count
+}
+
