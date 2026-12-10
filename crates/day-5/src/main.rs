@@ -1,3 +1,5 @@
+use std::{collections::HashMap, fmt};
+
 
 const INPUT: &str = include_str!("../input.txt");
 
@@ -13,10 +15,30 @@ enum Button {
 }
 
 
+impl fmt::Display for Button {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // write!(f, "({}, {})", self.x, self.y)
+        match self {
+            Button::App(v) => write!(f, "App {}", v),
+            Button::Mul(v) => write!(f, "Mul {}", v),
+            Button::Div(v) => write!(f, "Div {}", v),
+            Button::Shift(v1, v2) => write!(f, "Shift {} {}", v1, v2),
+            Button::Oct => write!(f, "Oct"),
+            Button::Bck => write!(f, "Bck"),
+            Button::Nop => write!(f, "Nop"),
+        }
+    }
+}
+
+
 fn main() {
     let but = parse_buttons(INPUT);
-    let result = challenge1(&but,0, 0);
-
+    for b in &but {
+        println!("{b}");
+    }
+    let mut r: HashMap<u32, i32> = HashMap::new();
+    challenge1(&mut r, &but,0, 0);
+    let result = r.keys().sum::<u32>();
     println!("Solution 1: {result}");
 }
 
@@ -36,6 +58,7 @@ fn is_num(c: char) -> bool {
         _ => false,
     }
 }
+
 
 fn parse_buttons(s: &str) -> Vec<Button> {
     s.split_whitespace().map(|e| -> Button {
@@ -75,21 +98,21 @@ fn parse_buttons(s: &str) -> Vec<Button> {
 }
 
 
-fn challenge1(but: &Vec<Button>, acc: u32, d: u32) -> u32 {
-    if d == 3 {
-        acc
-    }else{
-        but.iter().map(|b| -> u32{
+fn challenge1(results: &mut HashMap<u32, i32>, but: &Vec<Button>, acc: u32, d: u32) {
+    if d < 9 {
+        let v = results.entry(acc).or_insert(0);
+        *v += 1;
+        for b in but {
             match b {
-                Button::App(v) => challenge1(&but, app(acc, *v), d+1),
-                Button::Mul(v) => challenge1(&but, acc*v, d+1),
-                Button::Div(v) => challenge1(&but, acc/v, d+1),
-                Button::Shift(v1, v2) => challenge1(&but, shift(acc,*v1, *v2), d+1),
-                Button::Oct => challenge1(&but, oct(acc), d+1),
-                Button::Bck => challenge1(&but, bck(acc), d+1),
+                Button::App(v) => challenge1(results, &but, app(acc, *v), d+1),
+                Button::Mul(v) => challenge1(results, &but, acc*v, d+1),
+                Button::Div(v) => challenge1(results, &but, acc/v, d+1),
+                Button::Shift(v1, v2) => challenge1(results, &but, shift(acc,*v1, *v2), d+1),
+                Button::Oct => challenge1(results, &but, oct(acc), d+1),
+                Button::Bck => challenge1(results, &but, bck(acc), d+1),
                 Button::Nop => todo!(),
-            }
-        }).sum()
+            };
+        }
     }
 }
 
@@ -102,8 +125,13 @@ fn shift(acc: u32, v1: u32, v2: u32) -> u32 {
 
 
 fn bck(acc: u32) -> u32{
-    let s = acc.to_string();
-    (s[0..s.len()-1]).parse::<u32>().unwrap()
+    if acc < 10 { 
+        0 
+    } else {
+        let s = acc.to_string();
+        (s[0..s.len()-1]).parse::<u32>().unwrap()
+    }
+    
 }
 
 
@@ -114,8 +142,12 @@ fn oct(acc: u32) -> u32 {
 
 
 fn app(acc: u32, v: u32) -> u32{
-    let mut s = acc.to_string();
-    s += &v.to_string();
-    s.parse::<u32>().unwrap()
+    if acc == 0{
+        v
+    } else{
+        let mut s = acc.to_string();
+        s += &v.to_string();
+        s.parse::<u32>().unwrap()
+    }
 }
 
