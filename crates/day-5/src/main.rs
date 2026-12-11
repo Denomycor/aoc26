@@ -99,17 +99,47 @@ fn parse_buttons(s: &str) -> Vec<Button> {
 
 
 fn challenge1(results: &mut HashMap<u32, i32>, but: &Vec<Button>, acc: u32, d: u32) {
-    if d < 9 {
+    if d < 1000000000 {
         let v = results.entry(acc).or_insert(0);
         *v += 1;
         for b in but {
             match b {
-                Button::App(v) => challenge1(results, &but, app(acc, *v), d+1),
-                Button::Mul(v) => challenge1(results, &but, acc*v, d+1),
-                Button::Div(v) => challenge1(results, &but, acc/v, d+1),
-                Button::Shift(v1, v2) => challenge1(results, &but, shift(acc,*v1, *v2), d+1),
-                Button::Oct => challenge1(results, &but, oct(acc), d+1),
-                Button::Bck => challenge1(results, &but, bck(acc), d+1),
+                Button::App(v) => {
+                    let r = app(acc, *v);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()){
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                },
+                Button::Mul(v) => {
+                    let r = mul(acc, *v);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()) {
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                },
+                Button::Div(v) => {
+                    let r = div(acc, *v);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()) {
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                },
+                Button::Shift(v1, v2) => {
+                    let r = shift(acc,*v1, *v2);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()) {
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                },
+                Button::Oct => {
+                    let r = oct(acc);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()) {
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                },
+                Button::Bck => {
+                    let r = bck(acc);
+                    if r.is_some() && r.unwrap() < 10000 && !results.contains_key(&r.unwrap()) {
+                        challenge1(results, &but, r.unwrap(), d+1)
+                    }
+                }
                 Button::Nop => todo!(),
             };
         }
@@ -117,37 +147,72 @@ fn challenge1(results: &mut HashMap<u32, i32>, but: &Vec<Button>, acc: u32, d: u
 }
 
 
-fn shift(acc: u32, v1: u32, v2: u32) -> u32 {
-    let mut s = acc.to_string();
-    s = s.replace(&v1.to_string(), &v2.to_string());
-    s.parse::<u32>().unwrap()
+fn mul(acc: u32, v: u32) -> Option<u32> {
+    if acc * v == acc {
+        None
+    }else{
+        Some(acc * v)
+    }
 }
 
 
-fn bck(acc: u32) -> u32{
-    if acc < 10 { 
-        0 
+fn div(acc: u32, v: u32) -> Option<u32> {
+    if acc / v == acc {
+        None
+    }else{
+        Some(acc / v)
+    }
+}
+
+
+fn shift(acc: u32, v1: u32, v2: u32) -> Option<u32> {
+    let mut s = acc.to_string();
+    s = s.replace(&v1.to_string(), &v2.to_string());
+    let r = s.parse::<u32>().unwrap();
+    if r == acc {
+        None
+    }else{
+        Some(r)
+    }
+}
+
+
+fn bck(acc: u32) -> Option<u32>{
+    if acc == 0 {
+        None
+    }else if acc < 10 { 
+        Some(0) 
     } else {
         let s = acc.to_string();
-        (s[0..s.len()-1]).parse::<u32>().unwrap()
+        Some((s[0..s.len()-1]).parse::<u32>().unwrap())
     }
     
 }
 
 
-fn oct(acc: u32) -> u32 {
+fn oct(acc: u32) -> Option<u32> {
     let s: String = format!("{:o}", acc);
-    s.parse::<u32>().unwrap()
+    let r = s.parse::<u32>().unwrap();
+    if r == acc {
+        None
+    }else{
+        Some(r)
+    }
 }
 
 
-fn app(acc: u32, v: u32) -> u32{
-    if acc == 0{
-        v
-    } else{
+fn app(acc: u32, v: u32) -> Option<u32> {
+    if acc == 0 {
+        Some(v)
+    } else {
         let mut s = acc.to_string();
         s += &v.to_string();
-        s.parse::<u32>().unwrap()
+        let r = s.parse::<u32>().unwrap();
+        if r == acc {
+            None
+        }else{
+            Some(r)
+        }
     }
 }
 
