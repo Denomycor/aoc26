@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    # "crates/aoc-util",
+    "crates/aoc-util",
     "crates/day-*",
 ]
 
@@ -9,7 +9,7 @@ members = [
 edition = "2024"
 
 [workspace.dependencies]
-# aoc-util = { path = "crates/aoc-util" }
+aoc-util = { path = "crates/aoc-util" }
 # itertools = "0.14"
 # rustc-hash = "2.1"
 

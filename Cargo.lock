@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "aoc-util"
+version = "0.1.0"
+
+[[package]]
 name = "day-1"
 version = "0.1.0"
 
@@ -33,3 +37,10 @@ version = "0.1.0"
 [[package]]
 name = "day-8"
 version = "0.1.0"
+
+[[package]]
+name = "day-9"
+version = "0.1.0"
+dependencies = [
+ "aoc-util",
+]
