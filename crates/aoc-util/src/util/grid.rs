@@ -86,6 +86,12 @@ impl<T> Grid<T> {
         self.height
     }
 
+    #[inline]
+    pub fn neighboors(&self, x: usize, y: usize) -> [(i32, i32); 4] {
+        let (x,y) = (x as i32, y as i32);
+        [(x, y-1), (x+1, y), (x, y+1), (x-1, y)]
+    } 
+
 }
 
 
